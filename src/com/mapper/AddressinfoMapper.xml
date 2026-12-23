@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mapper.AddressinfoMapper">
+    <sql id="Where_Clause" >
+        <where>
+            <if test="id!=null and id!=0">
+                and id= #{id}
+            </if>
+                                                <if test="uid!=null and uid!=0">
+                        and uid= #{uid}
+                    </if>
+                                                                <if test="defaults!=null and defaults!=0">
+                        and defaults= #{defaults}
+                    </if>
+                                    </where>
+    </sql>
+        	<select id="query" parameterType="java.util.Map" resultType="Addressinfo">
+		select * from addressinfo  
+		<include refid="Where_Clause" />
+        <if test="page">
+            limit #{offset} ,#{pageSize}
+        </if>
+	</select>
+    <select id="getCount" parameterType="java.util.Map" resultType="Int">
+        select count(0) from addressinfo
+        <include refid="Where_Clause" />
+    </select>
+	<select id="queryAddressinfoById" parameterType="int" resultType="Addressinfo">
+		select * from addressinfo where id=${value}
+	</select>
+	<insert id="insertAddressinfo" useGeneratedKeys="true" keyProperty="id" parameterType="Addressinfo">
+		insert into addressinfo
+		(uid,uname,address,tel,aliasname,defaults)
+		values
+		(#{uid},#{uname},#{address},#{tel},#{aliasname},#{defaults});
+	</insert>
+	<update id="updateAddressinfo" parameterType="Addressinfo" >
+		update addressinfo set
+		uid=#{uid},uname=#{uname},address=#{address},tel=#{tel},aliasname=#{aliasname},defaults=#{defaults}
+		where
+		id=#{id}	
+	</update>
+	<delete id="deleteAddressinfo" parameterType="int">
+	    delete from  addressinfo where id=${value}
+	</delete>
+</mapper>
+ 

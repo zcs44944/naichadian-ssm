@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mapper.OrderinfoMapper">
+	<resultMap type="Orderinfo" id="queryMap">
+		<id property="id" column="id" />
+		<result property="orderno" column="orderno" />
+		<result property="uid" column="uid" />
+		<result property="totalmoney" column="totalmoney" />
+		<result property="realmoney" column="realmoney" />
+		<result property="orderstate" column="orderstate" />
+		<result property="paytype" column="paytype" />
+		<result property="uname" column="uname" />
+		<result property="address" column="address" />
+		<result property="tel" column="tel" />
+		<result property="kdno" column="kdno" />
+		<result property="kdname" column="kdname" />
+		<result property="appraise" column="appraise" />
+		<result property="fhdate" column="fhdate" />
+		<result property="shdate" column="shdate" />
+		<association property="userinfoVO" javaType="Userinfo">
+			<id property="id" column="id" />
+			<result property="uname" column="b_uname" />
+			<result property="upwd" column="upwd" />
+			<result property="tel" column="b_tel" />
+			<result property="state" column="state" />
+			<result property="delflag" column="delflag" />
+		</association>
+	</resultMap>
+	<sql id="Where_Clause">
+		<where>
+			<if test="id!=null and id!=0">
+				and a.id= #{id}
+			</if>
+			<if test="orderno!=null and orderno!=''">
+				and a.orderno=#{orderno}
+			</if>
+			<if test="uid!=null and uid!=0">
+				and a.uid= #{uid}
+			</if>
+		</where>
+	</sql>
+	<select id="query" parameterType="java.util.Map"
+		resultMap="queryMap">
+		select a.*,b.uname b_uname,b.upwd,b.tel b_tel,b.state,b.delflag from
+		orderinfo a left join userinfo b on a.uid=b.id
+		<include refid="Where_Clause" />
+		order by id desc
+		<if test="page">
+			limit #{offset} ,#{pageSize}
+		</if>
+	</select>
+	<select id="getCount" parameterType="java.util.Map"
+		resultType="Int">
+		select count(*) nums from orderinfo a left join userinfo b on
+		a.uid=b.id
+		<include refid="Where_Clause" />
+	</select>
+	<select id="queryOrderinfoById" parameterType="int"
+		resultType="Orderinfo">
+		select * from orderinfo where id=${value}
+	</select>
+	<insert id="insertOrderinfo" useGeneratedKeys="true"
+		keyProperty="id" parameterType="Orderinfo">
+		insert into orderinfo
+		(orderno,uid,totalmoney,realmoney,orderstate,paytype,uname,address,tel,kdno,kdname,appraise,fhdate,shdate)
+		values
+		(#{orderno},#{uid},#{totalmoney},#{realmoney},#{orderstate},#{paytype},#{uname},#{address},#{tel},#{kdno},#{kdname},#{appraise},#{fhdate},#{shdate});
+	</insert>
+	<update id="updateOrderinfo" parameterType="Orderinfo">
+		update
+		orderinfo set
+		orderno=#{orderno},uid=#{uid},totalmoney=#{totalmoney},realmoney=#{realmoney},orderstate=#{orderstate},paytype=#{paytype},uname=#{uname},address=#{address},tel=#{tel},kdno=#{kdno},kdname=#{kdname},appraise=#{appraise},fhdate=#{fhdate},shdate=#{shdate}
+		where
+		id=#{id}
+	</update>
+
+
+
+	<delete id="deleteOrderinfo" parameterType="int">
+		delete from orderinfo where id=${value}
+	</delete>
+</mapper>
+ 

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mapper.OrderitemMapper">
+	<resultMap type="Orderitem" id="queryMap">
+		<id property="id" column="id" />
+		<result property="oid" column="oid" />
+		<result property="gid" column="gid" />
+		<result property="quantity" column="quantity" />
+		<result property="price" column="price" />
+		<result property="total" column="total" />
+		<result property="msinfo" column="msinfo" />
+		<association property="orderinfoVO" javaType="Orderinfo">
+			<id property="id" column="id" />
+			<result property="orderno" column="orderno" />
+			<result property="uid" column="uid" />
+			<result property="totalmoney" column="totalmoney" />
+			<result property="realmoney" column="realmoney" />
+			<result property="orderstate" column="orderstate" />
+			<result property="paytype" column="paytype" />
+			<result property="uname" column="uname" />
+			<result property="address" column="address" />
+			<result property="tel" column="tel" />
+			<result property="kdno" column="kdno" />
+			<result property="kdname" column="kdname" />
+			<result property="appraise" column="appraise" />
+			<result property="fhdate" column="fhdate" />
+			<result property="shdate" column="shdate" />
+		</association>
+		<association property="goodsVO" javaType="Goods">
+			<id property="id" column="id" />
+			<result property="bianhao" column="bianhao" />
+			<result property="name" column="name" />
+			<result property="cid" column="cid" />
+			<result property="origprice" column="origprice" />
+			<result property="nowprice" column="nowprice" />
+			<result property="goodsimg" column="goodsimg" />
+			<result property="gooddes" column="gooddes" />
+			<result property="saleflag" column="saleflag" />
+			<result property="delflag" column="delflag" />
+			<result property="kucun" column="kucun" />
+		</association>
+	</resultMap>
+	<sql id="Where_Clause">
+		<where>
+			<if test="id!=null and id!=0">
+				and a.id= #{id}
+			</if>
+			<if test="oid!=null and oid!=0">
+				and a.oid= #{oid}
+			</if>
+		</where>
+	</sql>
+	<select id="query" parameterType="java.util.Map"
+		resultMap="queryMap">
+		select
+		a.*,b.orderno,b.uid,b.totalmoney,b.realmoney,b.orderstate,b.paytype,b.uname,b.address,b.tel,b.kdno,b.kdname,b.appraise,b.fhdate,b.shdate,c.bianhao,c.name,c.cid,c.origprice,c.nowprice,c.goodsimg,c.gooddes,c.saleflag,c.delflag,c.kucun
+		from orderitem a left join orderinfo b on a.oid=b.id left join goods c
+		on a.gid=c.id
+		<include refid="Where_Clause" />
+		<if test="page">
+			limit #{offset} ,#{pageSize}
+		</if>
+	</select>
+	<select id="getCount" parameterType="java.util.Map"
+		resultType="Int">
+		select count(*) nums from orderitem a left join orderinfo b on
+		a.oid=b.id left join goods c on a.gid=c.id
+		<include refid="Where_Clause" />
+	</select>
+	<select id="queryOrderitemById" parameterType="int"
+		resultType="Orderitem">
+		select * from orderitem where id=${value}
+	</select>
+	<insert id="insertOrderitem" useGeneratedKeys="true"
+		keyProperty="id" parameterType="Orderitem">
+		insert into orderitem
+		(oid,gid,quantity,price,total,msinfo)
+		values
+		(#{oid},#{gid},#{quantity},#{price},#{total},#{msinfo});
+	</insert>
+	<update id="updateOrderitem" parameterType="Orderitem">
+		update
+		orderitem set
+		oid=#{oid},gid=#{gid},quantity=#{quantity},price=#{price},total=#{total},msinfo=#{msinfo}
+		where
+		id=#{id}
+	</update>
+	<delete id="deleteOrderitem" parameterType="int">
+		delete from orderitem where id=${value}
+	</delete>
+</mapper>
+ 

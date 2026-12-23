@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mapper.PinglunMapper">
+	<resultMap type="Pinglun" id="queryMap">
+		<id property="id" column="id" />
+		<result property="gid" column="gid" />
+		<result property="uid" column="uid" />
+		<result property="fs" column="fs" />
+		<result property="plnr" column="plnr" />
+		<result property="plsj" column="plsj" />
+ 
+		<association property="goodsVO" javaType="Goods">
+			<id property="id" column="id" />
+			<result property="bianhao" column="bianhao" />
+			<result property="name" column="name" />
+			<result property="cid" column="cid" />
+			<result property="origprice" column="origprice" />
+			<result property="nowprice" column="nowprice" />
+			<result property="goodsimg" column="goodsimg" />
+			<result property="gooddes" column="gooddes" />
+			<result property="saleflag" column="saleflag" />
+			<result property="delflag" column="delflag" />
+			<result property="kucun" column="kucun" />
+		</association>
+		<association property="userinfoVO" javaType="Userinfo">
+			<id property="id" column="id" />
+			<result property="uname" column="uname" />
+			<result property="upwd" column="upwd" />
+			<result property="tel" column="tel" />
+			<result property="state" column="state" />
+			<result property="delflag" column="delflag" />
+		</association>
+	</resultMap>
+	<sql id="Where_Clause">
+		<where>
+			<if test="id!=null and id!=0">
+				and a.id= #{id}
+			</if>
+			<if test="uid!=null and uid!=0">
+				and a.uid= #{uid}
+			</if>
+			<if test="gid!=null and gid!=0">
+				and a.gid= #{gid}
+			</if>
+		</where>
+	</sql>
+	<select id="query" parameterType="java.util.Map"
+		resultMap="queryMap">
+		select
+		a.*,b.bianhao,b.name,b.cid,b.origprice,b.nowprice,b.goodsimg,b.gooddes,b.saleflag,b.delflag,b.kucun,c.uname,c.upwd,c.tel,c.state,c.delflag
+		from pinglun a left join goods b on a.gid=b.id left join userinfo c on
+		a.uid=c.id
+		<include refid="Where_Clause" />
+		<if test="page">
+			limit #{offset} ,#{pageSize}
+		</if>
+	</select>
+	<select id="getCount" parameterType="java.util.Map"
+		resultType="Int">
+		select count(*) nums from pinglun a left join goods b on a.gid=b.id
+		left join userinfo c on a.uid=c.id
+		<include refid="Where_Clause" />
+	</select>
+	<select id="queryPinglunById" parameterType="int"
+		resultType="Pinglun">
+		select * from pinglun where id=${value}
+	</select>
+	<insert id="insertPinglun" useGeneratedKeys="true"
+		keyProperty="id" parameterType="Pinglun">
+		insert into pinglun
+		(gid,uid,fs,plnr,plsj)
+		values
+		(#{gid},#{uid},#{fs},#{plnr},#{plsj});
+	</insert>
+	<update id="updatePinglun" parameterType="Pinglun">
+		update
+		pinglun set
+		gid=#{gid},uid=#{uid},fs=#{fs},plnr=#{plnr},plsj=#{plsj}
+		where
+		id=#{id}
+	</update>
+	<delete id="deletePinglun" parameterType="int">
+		delete from pinglun where id=${value}
+	</delete>
+</mapper>
+ 

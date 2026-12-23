@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mapper.CartitemMapper">
+	<resultMap type="Cartitem" id="queryMap">
+		<id property="id" column="id" />
+		<result property="uid" column="uid" />
+		<result property="gid" column="gid" />
+		<result property="nums" column="nums" />
+		<result property="price" column="price" />
+		<result property="msinfo" column="msinfo" />
+		<result property="checked" column="checked" />
+		<association property="goodsVO" javaType="Goods">
+			<id property="id" column="goodid" />
+			<result property="bianhao" column="bianhao" />
+			<result property="name" column="name" />
+			<result property="cid" column="cid" />
+			<result property="origprice" column="origprice" />
+			<result property="nowprice" column="nowprice" />
+			<result property="goodsimg" column="goodsimg" />
+			<result property="gooddes" column="gooddes" />
+			<result property="saleflag" column="saleflag" />
+			<result property="delflag" column="delflag" />
+			<result property="kucun" column="kucun" />
+		</association>
+	</resultMap>
+	<sql id="Where_Clause">
+		<where>
+			<if test="id!=null and id!=0">
+				and a.id= #{id}
+			</if>
+			<if test="uid!=null and uid!=0">
+				and a.uid= #{uid}
+			</if>
+			<if test="gid!=null and gid!=0">
+				and a.gid= #{gid}
+			</if>
+			<if test="checked!=null">
+				and a.checked= #{checked}
+			</if>
+			<if test="msinfo!=null and msinfo!=''">
+				and a.msinfo= #{msinfo}
+			</if>
+		</where>
+	</sql>
+	<select id="query" parameterType="java.util.Map"
+		resultMap="queryMap">
+		select
+		a.*,b.id goodid,b.bianhao,b.name,b.cid,b.origprice,b.nowprice,b.goodsimg,b.gooddes,b.saleflag,b.delflag,b.kucun
+		from cartitem a left join goods b on a.gid=b.id
+		<include refid="Where_Clause" />
+		<if test="page">
+			limit #{offset} ,#{pageSize}
+		</if>
+	</select>
+	<select id="getCount" parameterType="java.util.Map"
+		resultType="Int">
+		select count(*) nums from cartitem a left join goods b on a.gid=b.id 
+		<include refid="Where_Clause" />
+	</select>
+	
+	<select id="getCartTotal" parameterType="int" resultType="Integer">
+		select sum(a.price*a.nums) nowprice from cartitem a left join goods b on a.gid=b.id where a.uid=${value} and  checked=1
+	</select>
+	
+	
+	
+	<select id="queryCartitemById" parameterType="int"
+		resultType="Cartitem">
+		select * from cartitem where id=${value}
+	</select>
+	<insert id="insertCartitem" useGeneratedKeys="true"
+		keyProperty="id" parameterType="Cartitem">
+		insert into cartitem
+		(uid,gid,nums,checked,price,msinfo)
+		values
+		(#{uid},#{gid},#{nums},#{checked},#{price},#{msinfo});
+	</insert>
+	<update id="updateCartitem" parameterType="Cartitem">
+		update
+		cartitem set
+		uid=#{uid},gid=#{gid},nums=#{nums},checked=#{checked},price=#{price},msinfo=#{msinfo}
+		where
+		id=#{id}
+	</update>
+ 
+	
+	<delete id="deleteCartitem" parameterType="int">
+		delete from cartitem where id=${value}
+	</delete>
+	
+	<delete id="deleteCartitemByUid" parameterType="int">
+		delete from cartitem where uid=${value}
+	</delete>
+</mapper>
+ 

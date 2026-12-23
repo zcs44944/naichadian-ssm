@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mapper.GoodsMapper">
+	<resultMap type="Goods" id="queryMap">
+		<id property="id" column="id" />
+		<result property="bianhao" column="bianhao" />
+		<result property="name" column="name" />
+		<result property="cid" column="cid" />
+		<result property="origprice" column="origprice" />
+		<result property="nowprice" column="nowprice" />
+		<result property="goodsimg" column="goodsimg" />
+		<result property="gooddes" column="gooddes" />
+		<result property="saleflag" column="saleflag" />
+		<result property="delflag" column="delflag" />
+		<result property="kucun" column="kucun" />
+		<association property="categoryVO" javaType="Category">
+			<id property="id" column="id" />
+			<result property="name" column="b_name" />
+		</association>
+	</resultMap>
+	<sql id="Where_Clause">
+		<where>
+			<if test="id!=null and id!=0">
+				and a.id= #{id}
+			</if>
+			<if test="bianhao!=null and bianhao!=''">
+				and a.bianhao=#{bianhao}
+			</if>
+			<if test="name!=null and name!=''">
+				and a.name like '%${name}%'
+			</if>
+			<if test="qname!=null and qname!=''">
+				and (a.bianhao like '%${qname}%' or a.name like '%${qname}%') 
+			</if>
+			
+			<if test="cid!=null and cid!=0">
+				and a.cid= #{cid}
+			</if>
+			<if test="saleflag!=null and saleflag!=''">
+				and a.saleflag=#{saleflag}
+			</if>
+			<if test="delflag!=null and delflag!=''">
+				and a.delflag=#{delflag}
+			</if>
+		</where>
+	</sql>
+	<select id="query" parameterType="java.util.Map"
+		resultMap="queryMap">
+		select a.*,b.name b_name  from goods a left join category b on
+		a.cid=b.id
+		<include refid="Where_Clause" />
+		order by id desc 
+		<if test="page">
+			limit #{offset} ,#{pageSize}
+		</if>
+	</select>
+	<select id="getCount" parameterType="java.util.Map"
+		resultType="Int">
+		select count(*) nums from goods a left join category b on a.cid=b.id
+		<include refid="Where_Clause" />
+	</select>
+	<select id="queryGoodsById" parameterType="int"
+		resultType="Goods">
+		select * from goods where id=${value}
+	</select>
+	<insert id="insertGoods" useGeneratedKeys="true"
+		keyProperty="id" parameterType="Goods">
+		insert into goods
+		(bianhao,name,cid,origprice,nowprice,goodsimg,gooddes,saleflag,delflag,kucun)
+		values
+		(#{bianhao},#{name},#{cid},#{origprice},#{nowprice},#{goodsimg},#{gooddes},#{saleflag},#{delflag},#{kucun});
+	</insert>
+	<update id="updateGoods" parameterType="Goods">
+		update goods set
+		bianhao=#{bianhao},name=#{name},cid=#{cid},origprice=#{origprice},nowprice=#{nowprice},goodsimg=#{goodsimg},gooddes=#{gooddes},saleflag=#{saleflag},delflag=#{delflag},kucun=#{kucun}
+		where
+		id=#{id}
+	</update>
+	<delete id="deleteGoods" parameterType="int">
+		delete from goods where id=${value}
+	</delete>
+	
+	 <select id="paihang"  
+		resultType="Goods">
+		 select  sum(quantity) quantity,gid gid from orderitem group by gid order by sum(quantity) desc limit 0,7   
+	</select>
+	
+	  <select id="tuijian"  parameterType="java.util.Map"
+		resultType="Goods">
+		 SELECT * FROM goods where cid in ( 
+select distinct cid  from
+(
+select gid from orderitem a left join orderinfo b on a.oid=b.id where uid = #{uid}
+) c left join goods d on c.gid= d.id ) ORDER BY RAND() LIMIT 5;
+	</select>
+</mapper>
+ 

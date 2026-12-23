@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mapper.LiuyanMapper">
+	<resultMap type="Liuyan" id="queryMap">
+		<id property="id" column="id" />
+		<result property="liuyan" column="liuyan" />
+		<result property="lysj" column="lysj" />
+		<result property="uid" column="uid" />
+		 
+		<association property="userinfoVO" javaType="Userinfo">
+			<id property="id" column="id" />
+			<result property="uname" column="uname" />
+			<result property="upwd" column="upwd" />
+			<result property="tel" column="tel" />
+			<result property="state" column="state" />
+			<result property="delflag" column="delflag" />
+		</association>
+	</resultMap>
+	<sql id="Where_Clause">
+		<where>
+			<if test="id!=null and id!=0">
+				and a.id= #{id}
+			</if>
+		</where>
+	</sql>
+	<select id="query" parameterType="java.util.Map"
+		resultMap="queryMap">
+		select a.*,b.uname,b.upwd,b.tel,b.state,b.delflag from liuyan a left
+		join userinfo b on a.uid=b.id
+		<include refid="Where_Clause" />
+		order by id desc
+		<if test="page">
+			limit #{offset} ,#{pageSize}
+		</if>
+	</select>
+	<select id="getCount" parameterType="java.util.Map"
+		resultType="Int">
+		select count(*) nums from liuyan a left join userinfo b on a.uid=b.id
+		<include refid="Where_Clause" />
+	</select>
+	<select id="queryLiuyanById" parameterType="int"
+		resultType="Liuyan">
+		select * from liuyan where id=${value}
+	</select>
+	<insert id="insertLiuyan" useGeneratedKeys="true"
+		keyProperty="id" parameterType="Liuyan">
+		insert into liuyan
+		(liuyan,lysj,uid)
+		values
+		(#{liuyan},#{lysj},#{uid});
+	</insert>
+	<update id="updateLiuyan" parameterType="Liuyan">
+		update liuyan
+		set
+		liuyan=#{liuyan},lysj=#{lysj},uid=#{uid}
+		where
+		id=#{id}
+	</update>
+	<delete id="deleteLiuyan" parameterType="int">
+		delete from liuyan where id=${value}
+	</delete>
+</mapper>
+ 

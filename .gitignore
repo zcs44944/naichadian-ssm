@@ -1,0 +1,9 @@
+# 编译输出与 IDE 配置
+build/
+classes/
+*.iml
+.idea/
+# Eclipse 导入配置（.project / .classpath / .settings）保留
+.DS_Store
+Thumbs.db
+*.log
